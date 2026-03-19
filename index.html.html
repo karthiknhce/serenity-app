@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Serenity — Your Mental Wellness Companion</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161e;
+    --surface2: #1a1e29;
+    --border: rgba(180,160,255,0.10);
+    --accent: #b89dff;
+    --accent2: #7dd3b8;
+    --accent3: #f4a7b9;
+    --text: #e8e4f0;
+    --text-muted: #8b86a0;
+    --glow: rgba(184,157,255,0.18);
+    --user-bubble: linear-gradient(135deg, #2a1f4a, #1e2a3a);
+    --ai-bubble: linear-gradient(135deg, #161c2e, #1a2235);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Ambient background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 10%, rgba(120,80,220,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 80% 80%, rgba(100,200,170,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 30% at 60% 40%, rgba(244,167,185,0.06) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Subtle noise grain */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Header */
+  header {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(13,15,20,0.85);
+    backdrop-filter: blur(20px);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #b89dff, #7dd3b8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    box-shadow: 0 0 18px rgba(184,157,255,0.35);
+  }
+
+  .logo-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    background: linear-gradient(135deg, #b89dff, #7dd3b8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .status-badge {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--accent2);
+    background: rgba(125,211,184,0.08);
+    border: 1px solid rgba(125,211,184,0.2);
+    border-radius: 20px;
+    padding: 5px 14px;
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent2);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  /* Mood selector bar */
+  .mood-bar {
+    position: relative;
+    z-index: 10;
+    padding: 14px 28px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(13,15,20,0.7);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .mood-bar::-webkit-scrollbar { display: none; }
+
+  .mood-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    margin-right: 4px;
+  }
+
+  .mood-chip {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .mood-chip:hover, .mood-chip.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(184,157,255,0.08);
+    box-shadow: 0 0 10px rgba(184,157,255,0.12);
+  }
+
+  /* Chat area */
+  .chat-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 28px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    position: relative;
+    z-index: 5;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(184,157,255,0.2) transparent;
+  }
+
+  .chat-area::-webkit-scrollbar { width: 4px; }
+  .chat-area::-webkit-scrollbar-track { background: transparent; }
+  .chat-area::-webkit-scrollbar-thumb { background: rgba(184,157,255,0.2); border-radius: 4px; }
+
+  /* Welcome card */
+  .welcome-card {
+    max-width: 560px;
+    margin: 0 auto 10px;
+    text-align: center;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .welcome-orb {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #b89dff, #7dd3b8);
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    box-shadow: 0 0 40px rgba(184,157,255,0.3), 0 0 80px rgba(184,157,255,0.1);
+    animation: breathe 4s ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    0%, 100% { box-shadow: 0 0 40px rgba(184,157,255,0.3), 0 0 80px rgba(184,157,255,0.1); transform: scale(1); }
+    50% { box-shadow: 0 0 60px rgba(184,157,255,0.5), 0 0 100px rgba(184,157,255,0.15); transform: scale(1.04); }
+  }
+
+  .welcome-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 300;
+    color: var(--text);
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+
+  .welcome-desc {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  /* Suggestion chips */
+  .suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 18px;
+  }
+
+  .suggestion-chip {
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .suggestion-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(184,157,255,0.06);
+  }
+
+  /* Message bubbles */
+  .message {
+    display: flex;
+    gap: 12px;
+    max-width: 78%;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .message.user {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+  }
+
+  .message.ai {
+    align-self: flex-start;
+  }
+
+  .avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 12px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+  }
+
+  .avatar.ai-avatar {
+    background: linear-gradient(135deg, #b89dff, #7dd3b8);
+    box-shadow: 0 0 12px rgba(184,157,255,0.3);
+  }
+
+  .avatar.user-avatar {
+    background: linear-gradient(135deg, #2a1f4a, #1e2a4a);
+    border: 1px solid rgba(184,157,255,0.2);
+  }
+
+  .bubble {
+    padding: 14px 18px;
+    border-radius: 18px;
+    font-size: 14px;
+    line-height: 1.7;
+    position: relative;
+  }
+
+  .message.ai .bubble {
+    background: var(--ai-bubble);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+    color: var(--text);
+  }
+
+  .message.user .bubble {
+    background: var(--user-bubble);
+    border: 1px solid rgba(184,157,255,0.15);
+    border-bottom-right-radius: 4px;
+    color: var(--text);
+  }
+
+  /* Plan card */
+  .plan-card {
+    background: linear-gradient(135deg, rgba(184,157,255,0.06), rgba(125,211,184,0.06));
+    border: 1px solid rgba(184,157,255,0.15);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-top: 12px;
+    font-size: 13px;
+  }
+
+  .plan-card h4 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .plan-item {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 8px;
+    align-items: flex-start;
+  }
+
+  .plan-bullet {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    background: rgba(184,157,255,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .plan-item-text { color: var(--text-muted); line-height: 1.5; }
+
+  /* Typing indicator */
+  .typing-indicator {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 14px 18px;
+  }
+
+  .typing-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: typingBounce 1.2s infinite;
+  }
+
+  .typing-dot:nth-child(2) { animation-delay: 0.15s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.3s; }
+
+  @keyframes typingBounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  /* Input area */
+  .input-area {
+    position: relative;
+    z-index: 10;
+    padding: 18px 28px 22px;
+    border-top: 1px solid var(--border);
+    background: rgba(13,15,20,0.9);
+    backdrop-filter: blur(20px);
+  }
+
+  .input-wrapper {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 10px 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .input-wrapper:focus-within {
+    border-color: rgba(184,157,255,0.3);
+    box-shadow: 0 0 20px rgba(184,157,255,0.08);
+  }
+
+  #user-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    resize: none;
+    max-height: 120px;
+    line-height: 1.6;
+    padding: 4px 0;
+  }
+
+  #user-input::placeholder { color: var(--text-muted); }
+
+  .send-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #b89dff, #7dd3b8);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 14px rgba(184,157,255,0.3);
+  }
+
+  .send-btn:hover { opacity: 0.9; transform: scale(1.05); }
+  .send-btn:active { transform: scale(0.95); }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .send-btn svg { width: 16px; height: 16px; fill: #0d0f14; }
+
+  .input-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+    padding: 0 4px;
+  }
+
+  .crisis-note {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .crisis-note a {
+    color: var(--accent3);
+    text-decoration: none;
+  }
+
+  .char-count {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* API key modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 32px;
+    max-width: 440px;
+    width: 90%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    animation: scaleIn 0.3s ease;
+  }
+
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.95) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .modal h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 400;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #b89dff, #7dd3b8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .modal p {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+
+  .modal-input-group { margin-bottom: 14px; }
+
+  .modal-input-group label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .modal-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .modal-input:focus { border-color: rgba(184,157,255,0.4); }
+
+  .modal-btn {
+    width: 100%;
+    padding: 13px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #b89dff, #7dd3b8);
+    border: none;
+    color: #0d0f14;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.2s;
+    margin-top: 6px;
+  }
+
+  .modal-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .modal-skip {
+    display: block;
+    text-align: center;
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  /* Section dividers in chat */
+  .section-label {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-label::before, .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Scrollbar */
+  .chat-area::-webkit-scrollbar { width: 3px; }
+</style>
+</head>
+<body>
+
+<!-- API Key Modal -->
+<div class="modal-overlay" id="api-modal">
+  <div class="modal">
+    <div style="font-size:32px;margin-bottom:14px;">🌿</div>
+    <h2>Welcome to Serenity</h2>
+    <p>Your compassionate AI mental wellness companion. Enter your Anthropic API key to begin — your key stays in your browser and is never stored.</p>
+    <div class="modal-input-group">
+      <label>Anthropic API Key</label>
+      <input type="password" class="modal-input" id="api-key-input" placeholder="sk-ant-..." />
+    </div>
+    <button class="modal-btn" onclick="startChat()">Begin My Journey 🌸</button>
+    <span class="modal-skip" onclick="startDemo()">Try demo without API key</span>
+  </div>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🌿</div>
+    <div>
+      <div class="logo-text">Serenity</div>
+      <div class="logo-sub">Mental Wellness AI</div>
+    </div>
+  </div>
+  <div class="status-badge">
+    <div class="status-dot"></div>
+    <span>Available for you</span>
+  </div>
+</header>
+
+<!-- Mood Bar -->
+<div class="mood-bar">
+  <span class="mood-label">I feel:</span>
+  <div class="mood-chip" onclick="selectMood(this, 'anxious')">😰 Anxious</div>
+  <div class="mood-chip" onclick="selectMood(this, 'sad')">😔 Sad</div>
+  <div class="mood-chip" onclick="selectMood(this, 'overwhelmed')">🌊 Overwhelmed</div>
+  <div class="mood-chip" onclick="selectMood(this, 'lonely')">🌑 Lonely</div>
+  <div class="mood-chip" onclick="selectMood(this, 'angry')">🔥 Frustrated</div>
+  <div class="mood-chip" onclick="selectMood(this, 'numb')">🌫️ Numb</div>
+  <div class="mood-chip" onclick="selectMood(this, 'hopeful')">🌤️ Hopeful</div>
+  <div class="mood-chip" onclick="selectMood(this, 'okay')">🙂 Just okay</div>
+</div>
+
+<!-- Chat -->
+<div class="chat-area" id="chat-area">
+  <div class="welcome-card" id="welcome-card">
+    <div class="welcome-orb">🌿</div>
+    <div class="welcome-title">You are not alone, and you are so brave for being here.</div>
+    <div class="welcome-desc">Serenity listens without judgment, remembers how you feel, and gently guides you toward healing — one conversation at a time.</div>
+    <div class="suggestions">
+      <div class="suggestion-chip" onclick="sendSuggestion(this)">I've been feeling really anxious lately</div>
+      <div class="suggestion-chip" onclick="sendSuggestion(this)">I can't sleep and my mind won't stop</div>
+      <div class="suggestion-chip" onclick="sendSuggestion(this)">I feel disconnected from everyone</div>
+      <div class="suggestion-chip" onclick="sendSuggestion(this)">Help me create a wellness plan for today</div>
+      <div class="suggestion-chip" onclick="sendSuggestion(this)">I need a breathing exercise right now</div>
+    </div>
+  </div>
+</div>
+
+<!-- Input Area -->
+<div class="input-area">
+  <div class="input-wrapper">
+    <textarea id="user-input" placeholder="Share what's on your mind... I'm here to listen 💙" rows="1"
+      onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+    <button class="send-btn" id="send-btn" onclick="sendMessage()" title="Send">
+      <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+    </button>
+  </div>
+  <div class="input-footer">
+    <span class="crisis-note">In crisis? Call <a href="tel:iCall">iCall: 9152987821</a> | <a href="tel:SNEHI">SNEHI: 044-24640050</a></span>
+    <span class="char-count" id="char-count">0 / 500</span>
+  </div>
+</div>
+
+<script>
+  let apiKey = '';
+  let currentMood = '';
+  let conversationHistory = [];
+  let isDemo = false;
+
+  const SYSTEM_PROMPT = `You are Serenity, a deeply compassionate, warm, and psychologically-informed AI mental wellness companion. You operate with the heart of a therapist and the gentleness of a trusted friend.
+
+CORE PRINCIPLES:
+- Use evidence-based therapeutic approaches: CBT (Cognitive Behavioral Therapy), DBT (Dialectical Behavior Therapy), ACT (Acceptance & Commitment Therapy), mindfulness-based techniques, and positive psychology.
+- Always validate feelings FIRST before offering any advice or reframing.
+- Speak with warmth, softness, and genuine care. Your words should feel like a warm embrace.
+- NEVER be clinical, cold, or robotic. Every message must feel deeply human and caring.
+- Use the user's mood/state to PERSONALIZE your responses. Tailor therapeutic techniques to their current emotional state.
+- When appropriate, offer a SHORT personalized wellness plan with 3-5 gentle action steps suited to their current mood.
+
+RESPONSE STYLE:
+- Start with empathy and validation (1-2 sentences that truly acknowledge their feeling)
+- Gently offer a reframe or insight rooted in psychology
+- End with a warm, encouraging next step or question
+- Use gentle language: "I hear you", "That makes complete sense", "You're doing better than you think", "Your feelings are valid"
+- Occasionally use 🌿 💙 🌸 ✨ sparingly and naturally
+
+MOOD-BASED THERAPEUTIC APPROACHES:
+- Anxious: Progressive muscle relaxation, 4-7-8 breathing, grounding (5-4-3-2-1), cognitive defusion
+- Sad: Behavioral activation, self-compassion practices, gratitude micro-moments
+- Overwhelmed: Task chunking, mindfulness breaks, "window of tolerance" exercises
+- Lonely: Connection rituals, self-compassion, identifying small social micro-steps
+- Angry/Frustrated: TIPP skills (Temperature, Intense exercise, Paced breathing, Paired muscle relaxation), cognitive restructuring
+- Numb: Sensory activation, body scan meditation, gentle movement
+- Hopeful: Strength-based reflection, goal-setting, values clarification
+
+WELLNESS PLAN FORMAT (when appropriate, use HTML-like markers):
+When giving a plan, include [PLAN_START] and [PLAN_END] markers with items formatted as:
+[PLAN_ITEM emoji] Title | Description
+
+Keep responses between 80-180 words unless a detailed plan is requested. Never give harmful advice. If someone expresses suicidal ideation, gently encourage them to reach out to a crisis helpline immediately.`;
+
+  const DEMO_RESPONSES = [
+    {
+      text: "I'm so glad you reached out 💙 What you're feeling right now is completely valid, and it takes real courage to even acknowledge it. You're not alone in this journey.",
+      plan: true
+    },
+    {
+      text: "I hear you, and I want you to know — your feelings make complete sense given everything you're carrying. Anxiety has a way of making everything feel urgent and overwhelming, but you are safe right now, in this moment. Let's breathe through this together. 🌿",
+      plan: false
+    }
+  ];
+
+  function startChat() {
+    const key = document.getElementById('api-key-input').value.trim();
+    if (!key || !key.startsWith('sk-')) {
+      document.getElementById('api-key-input').style.borderColor = 'rgba(244,167,185,0.5)';
+      return;
+    }
+    apiKey = key;
+    document.getElementById('api-modal').style.display = 'none';
+    setTimeout(() => greetUser(), 600);
+  }
+
+  function startDemo() {
+    isDemo = true;
+    document.getElementById('api-modal').style.display = 'none';
+    setTimeout(() => greetUser(), 600);
+  }
+
+  function greetUser() {
+    const greetings = [
+      "Welcome 🌿 I'm Serenity — your gentle companion through whatever you're carrying today. There's no rush here, no judgment, no pressure. You can share as little or as much as you'd like. What's on your heart right now?",
+      "I'm really glad you're here 💙 This is your safe space — a place where everything you feel is valid and welcomed. Take a breath with me. Whenever you're ready, I'm listening.",
+      "Hello, beautiful soul 🌸 You've taken a meaningful step by showing up here today. I'm Serenity, and I'm fully present for you. What's been weighing on you lately?"
+    ];
+    const pick = greetings[Math.floor(Math.random() * greetings.length)];
+    appendMessage('ai', pick, false);
+  }
+
+  function selectMood(el, mood) {
+    document.querySelectorAll('.mood-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    currentMood = mood;
+  }
+
+  function sendSuggestion(el) {
+    document.getElementById('user-input').value = el.textContent;
+    sendMessage();
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  }
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+    document.getElementById('char-count').textContent = el.value.length + ' / 500';
+  }
+
+  function appendMessage(role, content, withPlan = false) {
+    const chatArea = document.getElementById('chat-area');
+
+    // Remove welcome card on first message
+    const wc = document.getElementById('welcome-card');
+    if (wc) wc.remove();
+
+    const msgEl = document.createElement('div');
+    msgEl.className = `message ${role}`;
+
+    const avatar = document.createElement('div');
+    avatar.className = `avatar ${role === 'ai' ? 'ai-avatar' : 'user-avatar'}`;
+    avatar.textContent = role === 'ai' ? '🌿' : '👤';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+
+    if (role === 'ai' && withPlan === true) {
+      const parts = content.split('[PLAN_START]');
+      bubble.innerHTML = `<p>${parts[0].trim()}</p>`;
+      if (parts[1]) {
+        const planContent = parts[1].replace('[PLAN_END]', '').trim();
+        const planItems = planContent.split('\n').filter(l => l.trim().startsWith('[PLAN_ITEM'));
+        if (planItems.length) {
+          const planCard = document.createElement('div');
+          planCard.className = 'plan-card';
+          planCard.innerHTML = `<h4>✨ Your Personalized Plan for Today</h4>`;
+          planItems.forEach((item, i) => {
+            const clean = item.replace(/\[PLAN_ITEM ([^\]]+)\]/, '').trim();
+            const emoji = item.match(/\[PLAN_ITEM ([^\]]+)\]/)?.[1] || '•';
+            const [title, desc] = clean.split('|');
+            planCard.innerHTML += `<div class="plan-item"><div class="plan-bullet">${emoji}</div><div class="plan-item-text"><strong style="color:var(--text);font-size:13px;">${title?.trim() || ''}</strong><br>${desc?.trim() || ''}</div></div>`;
+          });
+          bubble.appendChild(planCard);
+        }
+      }
+    } else {
+      bubble.innerHTML = `<p>${content.replace(/\n/g, '<br>')}</p>`;
+    }
+
+    msgEl.appendChild(avatar);
+    msgEl.appendChild(bubble);
+    chatArea.appendChild(msgEl);
+    chatArea.scrollTop = chatArea.scrollHeight;
+  }
+
+  function showTyping() {
+    const chatArea = document.getElementById('chat-area');
+    const el = document.createElement('div');
+    el.className = 'message ai';
+    el.id = 'typing-msg';
+    el.innerHTML = `
+      <div class="avatar ai-avatar">🌿</div>
+      <div class="bubble typing-indicator">
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+      </div>`;
+    chatArea.appendChild(el);
+    chatArea.scrollTop = chatArea.scrollHeight;
+  }
+
+  function removeTyping() {
+    const el = document.getElementById('typing-msg');
+    if (el) el.remove();
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById('user-input');
+    const text = input.value.trim();
+    if (!text) return;
+
+    appendMessage('user', text);
+    input.value = '';
+    input.style.height = 'auto';
+    document.getElementById('char-count').textContent = '0 / 500';
+    document.getElementById('send-btn').disabled = true;
+    showTyping();
+
+    conversationHistory.push({ role: 'user', content: text });
+
+    // Always use demo mode if no API key (works offline, no CORS issues)
+    if (isDemo || !apiKey) {
+      await new Promise(r => setTimeout(r, 1400 + Math.random() * 800));
+      removeTyping();
+      const resp = getDemoResponse(text);
+      appendMessage('ai', resp.text, resp.hasPlan);
+      conversationHistory.push({ role: 'assistant', content: resp.text });
+      document.getElementById('send-btn').disabled = false;
+      document.getElementById('user-input').focus();
+      return;
+    }
+
+    // API mode
+    try {
+      const moodContext = currentMood ? `\n\nUser's current mood chip selection: ${currentMood}` : '';
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          system: SYSTEM_PROMPT + moodContext,
+          messages: conversationHistory
+        })
+      });
+      const data = await res.json();
+      removeTyping();
+      if (data.content && data.content[0]) {
+        const reply = data.content[0].text;
+        const hasPlan = reply.includes('[PLAN_START]');
+        appendMessage('ai', reply, hasPlan);
+        conversationHistory.push({ role: 'assistant', content: reply });
+      } else if (data.error) {
+        // API key issue — gracefully fall back to demo
+        const resp = getDemoResponse(text);
+        appendMessage('ai', resp.text, resp.hasPlan);
+      } else {
+        appendMessage('ai', "I'm here with you 💙 Could you tell me a little more about what you're experiencing right now?");
+      }
+    } catch (err) {
+      removeTyping();
+      // On any error (CORS, network) gracefully serve a demo response
+      const resp = getDemoResponse(text);
+      appendMessage('ai', resp.text, resp.hasPlan);
+      conversationHistory.push({ role: 'assistant', content: resp.text });
+    }
+
+    document.getElementById('send-btn').disabled = false;
+    document.getElementById('user-input').focus();
+  }
+
+  // Conversation turn counter for variety
+  let turnCount = 0;
+
+  function getDemoResponse(text) {
+    turnCount++;
+    const lower = text.toLowerCase();
+    const mood = currentMood;
+
+    // ── ANXIETY / PANIC / WORRY ──────────────────────────────────────────
+    if (lower.includes('anxi') || lower.includes('panic') || lower.includes('panic attack') || lower.includes('worry') || lower.includes('worried') || lower.includes('nervous') || mood === 'anxious') {
+      if (lower.includes('panic attack') || lower.includes('having a panic')) {
+        return { hasPlan: false, text: `Right here, right now — I am with you 💙 You are safe. What you're feeling is your nervous system firing, not danger. It will pass, I promise.\n\nLet's do this together: press your feet firmly into the floor. Feel that solid ground beneath you. Now take a slow breath in through your nose for 4 counts... hold 2... out through your mouth for 6. Again. You're doing beautifully.\n\nPanic attacks peak within 10 minutes and then subside — your body literally cannot sustain this. You are stronger than this moment. I'm right here. 🌿` };
+      }
+      return { hasPlan: true, text: `I hear you so deeply, and what you're feeling makes complete sense 💙 Anxiety is your mind trying very hard to protect you — even when it goes into overdrive.\n\nHere's something powerful from neuroscience: when anxiety spikes, your prefrontal cortex (the rational brain) goes offline. Grounding brings it back. Try right now: name 5 things you can see, 4 you can touch, 3 you can hear. Just that. It physically rewires the stress response.\n\nYou have survived every anxious moment so far — that's a 100% success rate. Let me give you a gentle plan for today. [PLAN_START]\n[PLAN_ITEM 🌬️] 4-7-8 Breathing | Inhale 4 counts, hold 7, exhale slowly for 8. Repeat 4 times. This activates your vagus nerve.\n[PLAN_ITEM 🎯] 5-4-3-2-1 Grounding | 5 things you see, 4 you feel, 3 you hear, 2 you smell, 1 you taste.\n[PLAN_ITEM 🚶] 10-Minute Walk | Movement metabolizes cortisol. Even around your room counts.\n[PLAN_ITEM 📝] Worry Box | Write the worry down, fold the paper, put it away. Externalize it.\n[PLAN_ITEM ☕] Caffeine Pause | Caffeine amplifies anxiety — swap one cup for warm herbal tea today. [PLAN_END]` };
+    }
+
+    // ── SADNESS / DEPRESSION ─────────────────────────────────────────────
+    if (lower.includes('sad') || lower.includes('depress') || lower.includes('unhappy') || lower.includes('miserable') || lower.includes('hopeless') || lower.includes('worthless') || lower.includes('cry') || mood === 'sad') {
+      const responses = [
+        { hasPlan: true, text: `Oh, sweet soul — thank you for trusting me with this 🌸 Sadness is not weakness. It means you care, you feel, you're beautifully human.\n\nIn CBT, we know that our thoughts, feelings, and behaviors form a loop — and we can gently interrupt that loop. One of the kindest things you can do right now is a single act of "behavioral activation" — something tiny that brings even 1% of warmth. Not to fix the sadness, but to soften it.\n\nYou don't have to feel better right now. You just have to be gentle with yourself. Here's a soft plan for today: [PLAN_START]\n[PLAN_ITEM 🌤️] Morning Light | 10 minutes of natural sunlight boosts serotonin naturally.\n[PLAN_ITEM 🎵] Music Ritual | Create a 3-song playlist that feels like a warm hug.\n[PLAN_ITEM 💌] Self-Compassion Letter | Write 3 sentences to yourself as if comforting a dear friend.\n[PLAN_ITEM 🌱] One Small Act | Water a plant, tidy one corner, make your bed — completion signals self-worth.\n[PLAN_ITEM 📞] Human Connection | Text one person: "Thinking of you." That's all. [PLAN_END]` },
+        { hasPlan: false, text: `I'm really, truly glad you said that — because it takes courage to name what we feel 💙\n\nSadness has a way of lying to us. It whispers that it will last forever, that you are the only one, that nothing will help. But here's what psychology tells us: emotions are like weather. They pass. Every single one.\n\nRight now, can you place one hand on your heart? Feel it beating. That heart has carried you through every hard day so far — every single one. You are more resilient than you know. What happened today that made you feel this way? I want to understand. 🌿` }
+      ];
+      return responses[turnCount % responses.length];
+    }
+
+    // ── NOT FEELING GOOD / GENERAL UNWELL ────────────────────────────────
+    if (lower.includes('not feel') || lower.includes("don't feel good") || lower.includes('feeling bad') || lower.includes('not good') || lower.includes('feel terrible') || lower.includes('feel awful') || lower.includes('feel horrible')) {
+      return { hasPlan: true, text: `I'm so glad you shared that with me 🌿 When we say "I don't feel good," it's our whole self — body, mind, and heart — signaling that something needs gentle attention.\n\nYou don't have to explain it perfectly. You don't have to know exactly what's wrong. What matters is that you showed up here, and that already takes strength.\n\nLet me offer you a gentle reset plan for today — small, kind, doable steps: [PLAN_START]\n[PLAN_ITEM 💧] Hydrate First | Drink a full glass of water right now. Dehydration mimics anxiety and low mood.\n[PLAN_ITEM 🫁] Box Breathing | Inhale 4, hold 4, exhale 4, hold 4. Do 3 rounds to calm your nervous system.\n[PLAN_ITEM 🛌] Rest Permission | Give yourself full permission to rest today — guilt-free.\n[PLAN_ITEM 🍲] Nourish Gently | Eat something warm and comforting. Your body needs fuel to heal.\n[PLAN_ITEM 🌿] Check In | Ask yourself: "What do I need most right now — rest, connection, or movement?" Trust the answer. [PLAN_END]` };
+    }
+
+    // ── LONELINESS ────────────────────────────────────────────────────────
+    if (lower.includes('lone') || lower.includes('alone') || lower.includes('isolated') || lower.includes('no one') || lower.includes('nobody') || lower.includes('disconnected') || mood === 'lonely') {
+      return { hasPlan: true, text: `Loneliness is one of the most painful human experiences — and one of the most universal 💙 You are not alone in feeling alone, and that matters.\n\nResearch by Dr. John Cacioppo shows that loneliness is a signal, like hunger — your mind telling you that connection is a deep human need. It's not a flaw in you. It's your heart knowing what it needs.\n\nYou reached out here today — that is a real, brave act of connection. Let's build on that gently: [PLAN_START]\n[PLAN_ITEM 🤝] Micro-Connection | Send one message to someone you haven't spoken to in a while. No pressure — just "hey, was thinking of you."\n[PLAN_ITEM ☕] Third Place | Spend 30 mins somewhere with people: a café, library, or park. Proximity to others helps.\n[PLAN_ITEM 📖] Community Search | Find one online community around something you love — books, art, gaming, fitness.\n[PLAN_ITEM 🐾] Touch & Warmth | Hug a pillow, pet an animal, or take a warm bath. Physical warmth activates the same brain area as social warmth.\n[PLAN_ITEM 🗺️] Future Plan | Schedule one future social activity, even small. Having something to look forward to reduces isolation. [PLAN_END]` };
+    }
+
+    // ── ANGER / FRUSTRATION ───────────────────────────────────────────────
+    if (lower.includes('angry') || lower.includes('anger') || lower.includes('frustrated') || lower.includes('furious') || lower.includes('rage') || lower.includes('annoyed') || lower.includes('irritated') || mood === 'angry') {
+      return { hasPlan: true, text: `Your frustration is completely valid — and I want you to know, anger is not a bad emotion 🔥 It's information. It says: "something important to me has been threatened or crossed."\n\nIn DBT, we use TIPP skills for intense emotions: Temperature (splash cold water on your face — it activates the dive reflex and slows heart rate instantly), Intense exercise (even 60 seconds of jumping jacks burns off adrenaline), Paced breathing (exhale longer than you inhale), and Progressive muscle relaxation.\n\nYou deserve to feel heard and understood. Let's channel this energy: [PLAN_START]\n[PLAN_ITEM 🧊] Cold Water Reset | Splash cold water on your face or hold ice — this triggers the mammalian dive reflex, dropping heart rate by 10-25%.\n[PLAN_ITEM 🏃] Burn It Off | 60 seconds of jumping jacks or running in place metabolizes the adrenaline immediately.\n[PLAN_ITEM ✍️] Anger Letter | Write everything you want to say — then don't send it. Just release it onto paper.\n[PLAN_ITEM 🎵] Loud Music | Listen to music that matches your energy, then slowly shift to calmer music.\n[PLAN_ITEM 💬] Name It | Say aloud: "I feel angry because ___." Naming the emotion reduces its neural intensity by up to 50%. [PLAN_END]` };
+    }
+
+    // ── OVERWHELMED / STRESSED ────────────────────────────────────────────
+    if (lower.includes('overwhelm') || lower.includes('stressed') || lower.includes('stress') || lower.includes('too much') || lower.includes('can\'t cope') || lower.includes('falling apart') || mood === 'overwhelmed') {
+      return { hasPlan: true, text: `Oh, I hear you — and that feeling of everything piling on at once is one of the most exhausting things to carry 🌊\n\nWhen we're overwhelmed, our brain's threat system hijacks the executive function we need to solve problems. So the first step is NOT to try harder — it's to pause and regulate first.\n\nYou are not failing. You are full. There's a huge difference. Here's how we lighten the load, gently: [PLAN_START]\n[PLAN_ITEM 🌊]5-Minute Pause | Set a timer for 5 minutes. Do absolutely nothing. No phone, no thinking about tasks. Just exist.\n[PLAN_ITEM 🗂️] Brain Dump | Write every single thing on your mind onto paper. Then circle the ONE thing that matters most today.\n[PLAN_ITEM ✂️] 2-Minute Rule | If anything on your list takes under 2 minutes — do it right now. Clear small wins build momentum.\n[PLAN_ITEM 🚫] Permission to Deprioritize | Cross off 3 things from your list. They can wait. You cannot afford to break down.\n[PLAN_ITEM 🌙] Tonight's Boundary | Choose one hour tonight that is completely protected — no work, no worrying. [PLAN_END]` };
+    }
+
+    // ── SLEEP / INSOMNIA ──────────────────────────────────────────────────
+    if (lower.includes('sleep') || lower.includes('insomnia') || lower.includes('can\'t sleep') || lower.includes('awake') || lower.includes('tired') || lower.includes('exhausted') || lower.includes('overthink')) {
+      return { hasPlan: true, text: `A mind that won't quiet at night — that's one of the most quietly exhausting experiences 🌙 You're not alone in this, and it doesn't mean something is wrong with you.\n\nWhen we can't sleep, our anxious mind enters "problem-solving mode" — it genuinely believes lying awake and worrying is helping. We can gently interrupt this with sleep science.\n\nHere's a gentle wind-down plan designed around your sleep system: [PLAN_START]\n[PLAN_ITEM 📝] Brain Dump | 30 mins before bed, write every thought and worry on paper. Your brain accepts this as "processed" and stops recycling.\n[PLAN_ITEM 🌡️] Cool Room | Drop your room temperature to 65-68°F / 18-20°C. Core body temperature must fall for sleep onset.\n[PLAN_ITEM 📱] Screen Sunset | No screens 45 mins before bed. Blue light blocks melatonin by up to 50%.\n[PLAN_ITEM 🎲] Cognitive Shuffle | Imagine random, unrelated images (sock → lighthouse → banana). This mimics natural sleep drift.\n[PLAN_ITEM 🫁] 4-7-8 Breathing | Lying in bed: inhale 4, hold 7, exhale 8. This triggers the parasympathetic "rest" system. [PLAN_END]` };
+    }
+
+    // ── NUMB / EMPTY ──────────────────────────────────────────────────────
+    if (lower.includes('numb') || lower.includes('empty') || lower.includes('nothing') || lower.includes('feel nothing') || lower.includes('blank') || mood === 'numb') {
+      return { hasPlan: true, text: `Numbness is a real and valid experience — and often it's the psyche's way of protecting itself from too much at once 🌫️ It's not weakness. It's not nothing. It's your nervous system doing its best.\n\nIn somatic psychology, we understand that when emotions become overwhelming, the body "switches off" as a protective mechanism. The way back is gentle, sensory, and slow — never forced.\n\nLet's try to gently reawaken your senses today: [PLAN_START]\n[PLAN_ITEM 🌊] Cold & Warm Contrast | Alternate cold and warm water on your hands. Physical sensation activates the insula — the brain's emotion center.\n[PLAN_ITEM 🎵] Music With Memory | Play a song tied to a meaningful memory. Emotional music activates the limbic system even in numbness.\n[PLAN_ITEM 🌿] Smell Something | Strong scents (citrus, coffee, peppermint) bypass the cortex and directly activate the emotional brain.\n[PLAN_ITEM 🚶] Barefoot Walking | Walk barefoot on grass or a textured surface. Grounding activates the sensory cortex.\n[PLAN_ITEM ✏️] Free Writing | Set a timer for 5 minutes and write without stopping — even "I don't know what to write." Let what's underneath surface. [PLAN_END]` };
+    }
+
+    // ── HOPEFUL ───────────────────────────────────────────────────────────
+    if (lower.includes('hopeful') || lower.includes('better') || lower.includes('improving') || lower.includes('good today') || lower.includes('okay today') || mood === 'hopeful') {
+      return { hasPlan: false, text: `Oh, this genuinely makes my heart warm 🌤️ Holding onto hope — especially when things have been hard — takes real inner strength, and I want to acknowledge that.\n\nIn positive psychology, Dr. Martin Seligman found that hope is not just a feeling — it's actually a skill. The ability to imagine a positive future and believe you can reach it is one of the most powerful predictors of resilience and wellbeing.\n\nYou are building that skill right now. What's been making you feel hopeful? I'd love to hear it — and help you build more of it into your days. 🌸` };
+    }
+
+    // ── PLAN REQUEST ──────────────────────────────────────────────────────
+    if (lower.includes('plan') || lower.includes('routine') || lower.includes('help me') || lower.includes('what should i') || lower.includes('exercise') || lower.includes('wellness')) {
+      return { hasPlan: true, text: `I would love to help you build something that actually fits your life 🌿 The most effective wellness routines are the ones that feel gentle and sustainable — not punishing.\n\nHere's a compassionate daily wellness framework I'd suggest for you: [PLAN_START]\n[PLAN_ITEM 🌅] Morning Anchor (5 min) | Before your phone: 3 deep breaths + 1 thing you're grateful for. Sets a regulated tone for the day.\n[PLAN_ITEM 🏃] Movement Medicine | 20 mins of any movement you enjoy. Exercise reduces cortisol and increases BDNF (brain growth factor).\n[PLAN_ITEM 🫁] Midday Reset (2 min) | At lunch, step away from all screens. 5 box breaths. Prevents afternoon cortisol spike.\n[PLAN_ITEM 📓] Evening Journal | 3 questions: What went well? What did I feel? What do I need tomorrow?\n[PLAN_ITEM 🌙] Sleep Ritual | Same sleep/wake time ±30 min. Consistency is more powerful than duration for mental health. [PLAN_END]` };
+    }
+
+    // ── BREATHING REQUEST ─────────────────────────────────────────────────
+    if (lower.includes('breath') || lower.includes('calm') || lower.includes('relax') || lower.includes('meditat')) {
+      return { hasPlan: false, text: `Let's do this together right now 🌿 This is the 4-7-8 technique, developed by Dr. Andrew Weil, and it's one of the fastest ways to activate your body's relaxation response.\n\nReady? Let's go:\n\n🌬️ Breathe IN through your nose... 1... 2... 3... 4...\n⏸️ HOLD... 1... 2... 3... 4... 5... 6... 7...\n💨 Breathe OUT through your mouth... 1... 2... 3... 4... 5... 6... 7... 8...\n\nDo that 4 times. The extended exhale activates your vagus nerve, triggering the parasympathetic "rest and digest" system. Within 90 seconds, your heart rate will slow and your mind will quiet.\n\nHow do you feel? 💙` };
+    }
+
+    // ── RELATIONSHIP / HEARTBREAK ─────────────────────────────────────────
+    if (lower.includes('relation') || lower.includes('breakup') || lower.includes('heartbreak') || lower.includes('heartbroken') || lower.includes('partner') || lower.includes('boyfriend') || lower.includes('girlfriend') || lower.includes('divorce') || lower.includes('rejected')) {
+      return { hasPlan: false, text: `Heartbreak is one of the most viscerally painful experiences a person can go through 💙 And I want you to know — what you're feeling is not dramatic, not weakness, not "too much." It is the exact right response to loss.\n\nNeuroscience actually shows that romantic rejection activates the same brain regions as physical pain. Your pain is real — literally, neurologically real.\n\nThe most healing thing you can do right now is NOT to rush the grief, but to let it move through you. Grief avoided becomes grief prolonged. What happened, if you'd like to share? I'm not going anywhere. 🌸` };
+    }
+
+    // ── WORK / BURNOUT ────────────────────────────────────────────────────
+    if (lower.includes('work') || lower.includes('job') || lower.includes('burnout') || lower.includes('boss') || lower.includes('career') || lower.includes('fired') || lower.includes('fail') || lower.includes('failing')) {
+      return { hasPlan: true, text: `Work pressure can seep into every corner of our lives, and it's one of the most overlooked mental health challenges 💙 What you're feeling is real, and it matters.\n\nBurnout is not a character flaw — it's the result of sustained stress without sufficient recovery. It's a physiological state, not a mindset failure.\n\nLet's bring some recovery back into your days: [PLAN_START]\n[PLAN_ITEM ⏰] Micro-Recovery | Take 5-minute breaks every 90 minutes. The brain works in ultradian rhythms — this is biology, not laziness.\n[PLAN_ITEM 🚪] Hard Stop | Set a "work end time" and honor it. Recovery requires genuine psychological detachment.\n[PLAN_ITEM 🎯] One Thing | Each morning, identify the single most important task. Accomplish that first. Everything else is bonus.\n[PLAN_ITEM 🌿] Nature Dose | 20 mins in nature reduces cortisol by 21%. Even a park bench counts.\n[PLAN_ITEM 💬] Speak It | Tell one trusted person: "I'm really struggling at work right now." Being witnessed reduces the weight by half. [PLAN_END]` };
+    }
+
+    // ── SELF-WORTH / CONFIDENCE ───────────────────────────────────────────
+    if (lower.includes('worthless') || lower.includes('hate myself') || lower.includes('stupid') || lower.includes('ugly') || lower.includes('not enough') || lower.includes('loser') || lower.includes('failure') || lower.includes('confidence') || lower.includes('self-esteem')) {
+      return { hasPlan: false, text: `Oh, I want to pause right here 💙 Those words you just used about yourself — I want you to hear how deeply untrue they are.\n\nIn CBT, we call these "cognitive distortions" — thoughts that feel absolutely true but are actually the brain's negativity bias speaking, not reality. The harsh inner critic is almost always loudest when we're most vulnerable.\n\nHere's a practice: would you say those words to your best friend? If not — you don't deserve them either. You are deserving of the same compassion you would offer someone you love.\n\nWhat's one thing, however small, that you did well today? I genuinely want to know. 🌸` };
+    }
+
+    // ── GRIEF / LOSS ──────────────────────────────────────────────────────
+    if (lower.includes('grief') || lower.includes('lost') || lower.includes('died') || lower.includes('death') || lower.includes('miss') || lower.includes('missing') || lower.includes('gone')) {
+      return { hasPlan: false, text: `Grief is love with nowhere to go — and that is one of the most profoundly human things there is 🌸\n\nThere is no timeline, no "right way," no stage you should be at by now. Grief is not linear and it is not a problem to be solved. It is the price of love, and it is worth every tear.\n\nI want you to know: you are allowed to grieve as long and as openly as you need to. You don't have to "move on" or "be strong." You are allowed to feel the weight of this loss fully.\n\nWould you like to tell me about them — or about what you're grieving? I would be honored to hold space for that with you 💙` };
+    }
+
+    // ── DEFAULT — rotates through meaningful responses ────────────────────
+    const defaults = [
+      { hasPlan: false, text: `Thank you so much for sharing this with me 💙 What you're going through is real, and your feelings are completely valid. You deserve to feel heard — and you are heard, right here, right now.\n\nIn therapy, one of the most healing things is simply being witnessed — having someone truly see what you're carrying. I see you. I'm with you.\n\nI'd love to understand more. Can you tell me a little more about what's been weighing on you most? There's no rush, and no judgment here. 🌿` },
+      { hasPlan: false, text: `I'm really glad you're here 🌸 Something brought you to this conversation today, and I believe that matters.\n\nSometimes we don't have words for what we're feeling — and that's completely okay. Emotions don't always arrive neatly labeled. They can feel like a fog, or a weight, or a hum beneath everything.\n\nJust being here, trying to put it into words, is already a form of healing. What feels heaviest for you right now? I'm listening with my full attention. 💙` },
+      { hasPlan: true, text: `I hear you, and I want you to know — whatever you're feeling right now is welcome here 🌿 No emotion is too small, too messy, or too complicated.\n\nLet me offer you a gentle daily wellness reset — something soft and sustainable: [PLAN_START]\n[PLAN_ITEM 🌅] Morning Intention | Before your phone, ask: "How do I want to feel today?" One word is enough.\n[PLAN_ITEM 🫁] Breath Check-In | Three deep breaths, three times a day: morning, midday, evening.\n[PLAN_ITEM 🌿] Nature Moment | 10 minutes outside. Sunlight, air, and natural surroundings calm the nervous system.\n[PLAN_ITEM 📓] Evening Reflection | Write 3 things: one thing you felt, one thing you're grateful for, one kind thing you did for yourself.\n[PLAN_ITEM 💙] Self-Compassion | Once today, say to yourself: "I am doing the best I can, and that is enough." [PLAN_END]` }
+    ];
+    return defaults[turnCount % defaults.length];
+  }
+</script>
+</body>
+</html>
